@@ -26,9 +26,13 @@
         {
           "tid": "2026-11-29T14:17:56.262Z",
           "pris": 189
+        },
+        {
+          "tid": "2026-12-12T20:46:04.162Z",
+          "pris": 98
         }
       ],
-      "sidstTjekket": "2026-12-11T21:59:38.659Z",
+      "sidstTjekket": "2026-12-12T20:46:04.162Z",
       "fejl": null,
       "metode": "json-ld"
     },
@@ -64,7 +68,7 @@
           "pris": 129
         }
       ],
-      "sidstTjekket": "2026-12-11T21:59:38.659Z",
+      "sidstTjekket": "2026-12-12T20:46:04.162Z",
       "fejl": null,
       "metode": "json-ld"
     },
@@ -76,7 +80,7 @@
           "pris": 239
         }
       ],
-      "sidstTjekket": "2026-12-11T21:59:38.659Z",
+      "sidstTjekket": "2026-12-12T20:46:04.162Z",
       "fejl": null,
       "metode": "json-ld"
     },
@@ -88,7 +92,7 @@
           "pris": 176
         }
       ],
-      "sidstTjekket": "2026-12-11T21:59:38.659Z",
+      "sidstTjekket": "2026-12-12T20:46:04.162Z",
       "fejl": "HTTP 403",
       "metode": "json-ld"
     },
@@ -100,7 +104,7 @@
           "pris": 171.88
         }
       ],
-      "sidstTjekket": "2026-12-11T21:59:38.659Z",
+      "sidstTjekket": "2026-12-12T20:46:04.162Z",
       "fejl": null,
       "metode": "json-ld"
     },
@@ -112,7 +116,7 @@
           "pris": 179
         }
       ],
-      "sidstTjekket": "2026-12-11T21:59:38.659Z",
+      "sidstTjekket": "2026-12-12T20:46:04.162Z",
       "fejl": null,
       "metode": "json-ld"
     },
@@ -128,12 +132,12 @@
           "pris": 176.8
         }
       ],
-      "sidstTjekket": "2026-12-11T21:59:38.659Z",
+      "sidstTjekket": "2026-12-12T20:46:04.162Z",
       "fejl": "HTTP 403",
       "metode": "tekst"
     }
   },
   "produkt": "Linie Akvavit 70 cl",
   "maalpris": 120,
-  "opdateret": "2026-12-11T21:59:38.659Z"
+  "opdateret": "2026-12-12T20:46:04.162Z"
 }
