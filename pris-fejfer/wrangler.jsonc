@@ -1,0 +1,7 @@
+{
+  "name": "pris-postnummer",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "pris.fejfer.net/api/address*", "zone_name": "fejfer.net" }]
+}
