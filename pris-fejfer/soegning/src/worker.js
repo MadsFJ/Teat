@@ -53,13 +53,16 @@ export default {
       kode = decodeURIComponent(request.headers.get("x-soeg-token") ?? "").trim();
     } catch {}
 
-    // Koden vælges én gang ved opsætning, og kun med engangsnøglen fra Cloudflare.
+    // Kan kun kaldes, mens engangsnøglen OPSAETNING findes i Cloudflare.
+    // Med { kode } i body sættes ejerens kode til siden, ellers Claudes nøgle fra headeren.
     if (method === "POST" && id === "opsaet") {
       const noegle = request.headers.get("x-opsaetning") ?? "";
       if (!env.OPSAETNING || !(await ens(noegle, env.OPSAETNING))) return svar({ fejl: "Ikke tilladt" }, 403);
+      const valgt = (await request.json().catch(() => null))?.kode;
+      if (valgt != null) kode = String(valgt).trim();
       if (kode.length < 8) return svar({ fejl: "Koden mangler eller er under 8 tegn." }, 400);
-      await lager.saetKode(kode);
-      return svar({ ok: true });
+      await lager.saetKode(valgt != null ? "sidekode" : "kode", kode);
+      return svar({ ok: (await lager.adgang(kode, "opsaetning")) === "ok" });
     }
 
     const adgang = await lager.adgang(kode, request.headers.get("cf-connecting-ip") ?? "ukendt");
@@ -121,17 +124,19 @@ export class Soegninger extends DurableObject {
     return this.sql.exec(q, ...a).toArray();
   }
 
-  async saetKode(kode) {
+  async saetKode(navn, kode) {
     const salt = crypto.randomUUID();
-    this.sql.exec("INSERT OR REPLACE INTO opsaetning VALUES ('kode', ?)", `${salt}:${hex(await hash(salt + kode))}`);
+    this.sql.exec("INSERT OR REPLACE INTO opsaetning VALUES (?, ?)", navn, `${salt}:${hex(await hash(salt + kode))}`);
   }
   async adgang(kode, ip) {
-    const gemt = this.raekker("SELECT vaerdi FROM opsaetning WHERE navn = 'kode'")[0]?.vaerdi;
-    if (!gemt) return "mangler";
+    const gemte = this.raekker("SELECT vaerdi FROM opsaetning WHERE navn IN ('kode', 'sidekode')");
+    if (!gemte.length) return "mangler";
     this.sql.exec("DELETE FROM forkert WHERE tid < ?", Date.now() - 36e5);
     if (this.raekker("SELECT count(*) n FROM forkert WHERE ip = ?", ip)[0].n >= MAX_FORKERTE) return "spaerret";
-    const [salt, facit] = gemt.split(":");
-    if (await ens(hex(await hash(salt + kode)), facit)) return "ok";
+    for (const { vaerdi } of gemte) {
+      const [salt, facit] = vaerdi.split(":");
+      if (await ens(hex(await hash(salt + kode)), facit)) return "ok";
+    }
     if (kode) this.sql.exec("INSERT INTO forkert VALUES (?, ?)", ip, Date.now());
     return "forkert";
   }
