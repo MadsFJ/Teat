@@ -45,7 +45,7 @@ button:disabled{opacity:.55;cursor:default}
 .fund .pris{background:var(--tag);color:var(--tag-ink);font-weight:800;font-size:1.25rem;line-height:1;padding:6px 8px;border-radius:4px;align-self:start;white-space:nowrap}
 .fund .ingen{color:var(--muted);font-size:.9375rem}
 .fund p{margin:0;grid-column:1/-1;font-size:.9375rem;color:var(--muted);overflow-wrap:anywhere}
-.ny{color:var(--ok);font-weight:700}
+.fund .ny,.fund .ok{color:var(--ok);font-weight:700}
 .arbejder::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-2px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--me);animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.arbejder::before{animation:none}}
@@ -69,7 +69,7 @@ button:disabled{opacity:.55;cursor:default}
         <label>Afstand<select id="radius"><option value="5">5 km</option><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option><option value="0">Hele landet</option></select></label>
       </div>
       <ul id="steder" aria-label="Steder"></ul>
-      <label class="kryds"><input id="daglig" type="checkbox">Søg igen hver morgen, og vis nye fund</label>
+      <label class="kryds"><input id="daglig" type="checkbox">Søg igen hver morgen, og vis nye fund og priser</label>
       <button class="stor" id="send">Søg</button>
       <p class="fejl" id="fejl" role="alert"></p>
       <p class="hint" id="brugt"></p>
@@ -110,7 +110,9 @@ function visFund(f) {
     el("strong", {}, f.titel),
     f.pris_kr ? el("span", { className: "pris" }, kr(f.pris_kr)) : el("span", { className: "ingen" }, "Pris ikke oplyst"),
     el("p", {}, f.ny ? el("span", { className: "ny" }, "Ny · ") : null, [f.butik, f.sted, f.pris_note].filter(Boolean).join(" · ")),
-    el("p", {}, f.hvorfor));
+    f.foer_kr && f.foer_kr !== f.pris_kr ? el("p", { className: "ny" }, `Før ${kr(f.foer_kr)}`) : null,
+    f.hvorfor ? el("p", {}, f.hvorfor) : null,
+    f.bekraeftet ? el("p", { className: "ok" }, "Pris hentet hos kilden " + tid(f.bekraeftet)) : el("p", {}, "Pris ikke bekræftet"));
   return el("li", {}, a);
 }
 function visSoegning(s) {
@@ -119,20 +121,22 @@ function visSoegning(s) {
   return el("section", { className: "soegning" },
     el("h2", {}, s.tekst),
     el("p", { className: "hint" }, [s.sted, s.radius ? `inden for ${s.radius} km` : "hele landet", s.daglig && "hver morgen", s.sidst && "søgt " + tid(s.sidst)].filter(Boolean).join(" · ")),
-    igang ? el("p", { className: "arbejder" }, s.status === "koe" ? straks ? "Claude er ved at starte. Du må gerne lukke siden." : "I kø. Claude henter søgninger ca. kl. 7.40, 11.40, 15.40 og 19.40. Du må gerne lukke siden." : "Claude leder på nettet nu. Siden opdaterer selv, når fundene er klar.") : null,
+    igang ? el("p", { className: "arbejder" }, s.status === "koe" ? straks ? "Claude er ved at starte og leder efter flere. Du må gerne lukke siden." : "Claude leder efter flere ca. kl. 7.40, 11.40, 15.40 og 19.40. Du må gerne lukke siden." : "Claude leder på nettet nu. Siden opdaterer selv, når fundene er klar.") : null,
     s.fejl ? el("p", { className: "fejl" }, s.fejl) : null,
     s.opsummering ? el("p", { style: "margin:0" }, s.opsummering) : null,
+    !igang && !s.fejl && !s.fund?.length ? el("p", { style: "margin:0" }, "Ingen fund endnu.") : null,
     s.fund?.length ? el("ul", { className: "fund" }, ...s.fund.map(visFund)) : null,
-    s.fund?.length ? el("p", { className: "hint" }, "Fundet af AI. Tjek pris og lager hos butikken, før du køber.") : null,
+    s.fund?.length ? el("p", { className: "hint" }, "Tjek pris og lager hos butikken, før du køber.") : null,
     el("div", { className: "handlinger" },
-      knap("Søg igen", () => kald(`/${s.id}/koer`, "POST"), igang),
+      knap("Opdater nu", () => kald(`/${s.id}/opdater`, "POST"), s.status === "koerer"),
+      knap(s.claude ? "Søg igen med Claude" : "Find flere med Claude", () => kald(`/${s.id}/koer`, "POST"), igang),
       knap(s.daglig ? "Stop daglig søgning" : "Søg hver morgen", () => kald(`/${s.id}/daglig`, "POST")),
       knap("Slet", () => confirm("Slet søgningen og dens fund?") ? kald(`/${s.id}`, "DELETE") : null, s.status === "koerer")));
 }
 let sidste = "", straks = false;
 function vis(d) {
   $("login").hidden = true; $("app").hidden = $("ud").hidden = false;
-  $("brugt").textContent = `${d.brugt} af ${d.max} søgninger brugt i dag.`;
+  $("brugt").textContent = `${d.brugt} af ${d.max} Claude-søgninger brugt i dag. Opdater nu tæller ikke med.`;
   straks = d.straks;
   const ny = JSON.stringify([d.soegninger, straks]);
   if (ny !== sidste) { sidste = ny; $("liste").replaceChildren(...d.soegninger.map(visSoegning)); }
@@ -154,9 +158,10 @@ $("login").onsubmit = async (e) => {
 $("ny").onsubmit = (e) => {
   e.preventDefault(); $("steder").replaceChildren();
   goer(async () => {
+    $("send").textContent = "Søger…";
     const d = await kald("", "POST", { tekst: $("tekst").value, sted: $("sted").value, radius: +$("radius").value, daglig: $("daglig").checked });
     $("tekst").value = ""; $("daglig").checked = false; return d;
-  }, $("send"));
+  }, $("send")).finally(() => { $("send").textContent = "Søg"; });
 };
 let vent, nummer = 0;
 $("sted").oninput = () => {

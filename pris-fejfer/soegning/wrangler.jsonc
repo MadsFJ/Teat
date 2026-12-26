@@ -6,6 +6,7 @@
   "observability": { "enabled": true },
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "vars": { "START_URL": "https://api.anthropic.com/v1/claude_code/routines/trig_01VrcPpnXKU8EKswGrkKf8Dp/fire" },
+  "services": [{ "binding": "FORSIDE", "service": "pris-postnummer" }],
   "durable_objects": { "bindings": [{ "name": "SOEGNINGER", "class_name": "Soegninger" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Soegninger"] }]
   // Hemmeligheden STARTNOEGLE er nøglen til opgavens API-trigger i Claude.
