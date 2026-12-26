@@ -15,6 +15,23 @@ const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 const ens = async (a, b) => crypto.subtle.timingSafeEqual(await hash(a), await hash(b));
 const kort = (s, n) => String(s ?? "").trim().slice(0, n);
 
+/** Starter den faste opgave i Claude med det samme. Fejler det, tager næste faste tidspunkt køen. */
+async function startClaude(env) {
+  if (!env.STARTNOEGLE) return false;
+  try {
+    const r = await fetch(env.START_URL, {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.STARTNOEGLE.trim()}`, "anthropic-version": "2023-06-01" },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) console.error("start af Claude", r.status, (await r.text()).slice(0, 300));
+    return r.ok;
+  } catch (e) {
+    console.error("start af Claude", String(e));
+    return false;
+  }
+}
+
 /** Kun fund med et rigtigt weblink slipper igennem. */
 export function rensFund(liste) {
   return (Array.isArray(liste) ? liste : []).flatMap((f) => {
@@ -91,7 +108,9 @@ export default {
       if (!sted) return svar({ fejl: "Vælg et sted." }, 400);
       const radius = [0, 5, 10, 25, 50, 100].includes(d.radius) ? d.radius : 25;
       const fejl = await lager.opret({ tekst, sted, radius, daglig: !!d.daglig });
-      return fejl ? svar({ fejl }, 429) : svar(await lager.liste(), 201);
+      if (fejl) return svar({ fejl }, 429);
+      await lager.gemStart(await startClaude(env));
+      return svar(await lager.liste(), 201);
     }
     if (method === "DELETE" && id) {
       await lager.slet(id);
@@ -99,7 +118,9 @@ export default {
     }
     if (method === "POST" && del === "koer") {
       const fejl = await lager.koerIgen(id);
-      return fejl ? svar({ fejl }, 429) : svar(await lager.liste());
+      if (fejl) return svar({ fejl }, 429);
+      await lager.gemStart(await startClaude(env));
+      return svar(await lager.liste());
     }
     if (method === "POST" && del === "daglig") {
       await lager.skiftDaglig(id);
@@ -139,6 +160,10 @@ export class Soegninger extends DurableObject {
     }
     if (kode) this.sql.exec("INSERT INTO forkert VALUES (?, ?)", ip, Date.now());
     return "forkert";
+  }
+
+  gemStart(ok) {
+    this.sql.exec("INSERT OR REPLACE INTO opsaetning VALUES ('straks', ?)", ok ? "1" : "0");
   }
 
   // Daglige søgninger kommer i kø ved dagens første hentning. Går en opgave i stå, frigives søgningen efter en time.
@@ -181,6 +206,7 @@ export class Soegninger extends DurableObject {
     return {
       brugt: MAX_PR_DAG - this.tilbage() + this.iKoe(),
       max: MAX_PR_DAG,
+      straks: this.raekker("SELECT vaerdi FROM opsaetning WHERE navn = 'straks'")[0]?.vaerdi === "1",
       soegninger: this.raekker("SELECT * FROM oenske ORDER BY oprettet DESC").map((s) => ({
         id: s.id, tekst: s.tekst, sted: s.sted, radius: s.radius, daglig: !!s.daglig, status: s.status, fejl: s.fejl, sidst: s.sidst,
         ...(s.resultat && JSON.parse(s.resultat)),

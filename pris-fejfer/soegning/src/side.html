@@ -70,7 +70,7 @@ button:disabled{opacity:.55;cursor:default}
       </div>
       <ul id="steder" aria-label="Steder"></ul>
       <label class="kryds"><input id="daglig" type="checkbox">Søg igen hver morgen, og vis nye fund</label>
-      <button class="stor" id="send">Læg i kø</button>
+      <button class="stor" id="send">Søg</button>
       <p class="fejl" id="fejl" role="alert"></p>
       <p class="hint" id="brugt"></p>
     </form>
@@ -119,7 +119,7 @@ function visSoegning(s) {
   return el("section", { className: "soegning" },
     el("h2", {}, s.tekst),
     el("p", { className: "hint" }, [s.sted, s.radius ? `inden for ${s.radius} km` : "hele landet", s.daglig && "hver morgen", s.sidst && "søgt " + tid(s.sidst)].filter(Boolean).join(" · ")),
-    igang ? el("p", { className: "arbejder" }, s.status === "koe" ? "I kø. Claude henter søgninger ca. kl. 7.40, 11.40, 15.40 og 19.40. Du må gerne lukke siden." : "Claude leder på nettet nu.") : null,
+    igang ? el("p", { className: "arbejder" }, s.status === "koe" ? straks ? "Claude er ved at starte. Du må gerne lukke siden." : "I kø. Claude henter søgninger ca. kl. 7.40, 11.40, 15.40 og 19.40. Du må gerne lukke siden." : "Claude leder på nettet nu. Siden opdaterer selv, når fundene er klar.") : null,
     s.fejl ? el("p", { className: "fejl" }, s.fejl) : null,
     s.opsummering ? el("p", { style: "margin:0" }, s.opsummering) : null,
     s.fund?.length ? el("ul", { className: "fund" }, ...s.fund.map(visFund)) : null,
@@ -129,14 +129,15 @@ function visSoegning(s) {
       knap(s.daglig ? "Stop daglig søgning" : "Søg hver morgen", () => kald(`/${s.id}/daglig`, "POST")),
       knap("Slet", () => confirm("Slet søgningen og dens fund?") ? kald(`/${s.id}`, "DELETE") : null, s.status === "koerer")));
 }
-let sidste = "";
+let sidste = "", straks = false;
 function vis(d) {
   $("login").hidden = true; $("app").hidden = $("ud").hidden = false;
   $("brugt").textContent = `${d.brugt} af ${d.max} søgninger brugt i dag.`;
-  const ny = JSON.stringify(d.soegninger);
+  straks = d.straks;
+  const ny = JSON.stringify([d.soegninger, straks]);
   if (ny !== sidste) { sidste = ny; $("liste").replaceChildren(...d.soegninger.map(visSoegning)); }
   clearTimeout(ur);
-  if (d.soegninger.some((s) => s.status === "koe" || s.status === "koerer")) ur = setTimeout(opdater, 20000);
+  if (d.soegninger.some((s) => s.status === "koe" || s.status === "koerer")) ur = setTimeout(opdater, 8000);
 }
 const opdater = () => kald().then(vis).catch((e) => { if (kode) { $("fejl").textContent = e.message; ur = setTimeout(opdater, 15000); } });
 async function goer(f, knap) {

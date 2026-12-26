@@ -16,7 +16,8 @@
 - `soegning/`: egen worker (`pris-soegning`) til "Søg på hele nettet". Siden
   lægger ønsker i en kø (Durable Object). En fast opgave i Claude henter køen
   med `POST /api/nettet/koe`, søger på nettet og afleverer fund med
-  `POST /api/nettet/koe/<id>`. Ingen API-nøgle. Højst 20 om dagen.
+  `POST /api/nettet/koe/<id>`. Siden starter opgaven ved hver søgning, når
+  hemmeligheden `STARTNOEGLE` er sat; ellers tager de faste tidspunkter køen. Højst 20 om dagen.
   Adgangskoden sendes i headeren `x-soeg-token`; den gemmes kun som hash.
   Udgiv: `cd soegning && npx wrangler@4 deploy`.
 
