@@ -70,7 +70,7 @@ button:disabled{opacity:.55;cursor:default}
       </div>
       <ul id="steder" aria-label="Steder"></ul>
       <label class="kryds"><input id="daglig" type="checkbox">Søg igen hver morgen, og vis nye fund</label>
-      <button class="stor" id="send">Søg</button>
+      <button class="stor" id="send">Læg i kø</button>
       <p class="fejl" id="fejl" role="alert"></p>
       <p class="hint" id="brugt"></p>
     </form>
@@ -91,7 +91,7 @@ function el(navn, egenskaber, ...boern) {
 async function kald(sti = "", metode = "GET", data) {
   let r;
   try {
-    r = await fetch("/api/nettet" + sti, { method: metode, headers: { "x-kode": encodeURIComponent(kode), ...(data && { "content-type": "application/json" }) }, body: data && JSON.stringify(data) });
+    r = await fetch("/api/nettet" + sti, { method: metode, headers: { "x-soeg-token": encodeURIComponent(kode), ...(data && { "content-type": "application/json" }) }, body: data && JSON.stringify(data) });
   } catch { throw Error("Vi kunne ikke få forbindelse. Prøv igen."); }
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) { logud(); throw Error(d.fejl); }
@@ -119,7 +119,7 @@ function visSoegning(s) {
   return el("section", { className: "soegning" },
     el("h2", {}, s.tekst),
     el("p", { className: "hint" }, [s.sted, s.radius ? `inden for ${s.radius} km` : "hele landet", s.daglig && "hver morgen", s.sidst && "søgt " + tid(s.sidst)].filter(Boolean).join(" · ")),
-    igang ? el("p", { className: "arbejder" }, s.status === "koe" ? "Venter på at begynde…" : "Leder på nettet. Det tager typisk et par minutter, og du må gerne lukke siden.") : null,
+    igang ? el("p", { className: "arbejder" }, s.status === "koe" ? "I kø. Claude henter søgninger ca. kl. 7.40, 11.40, 15.40 og 19.40. Du må gerne lukke siden." : "Claude leder på nettet nu.") : null,
     s.fejl ? el("p", { className: "fejl" }, s.fejl) : null,
     s.opsummering ? el("p", { style: "margin:0" }, s.opsummering) : null,
     s.fund?.length ? el("ul", { className: "fund" }, ...s.fund.map(visFund)) : null,
@@ -136,7 +136,7 @@ function vis(d) {
   const ny = JSON.stringify(d.soegninger);
   if (ny !== sidste) { sidste = ny; $("liste").replaceChildren(...d.soegninger.map(visSoegning)); }
   clearTimeout(ur);
-  if (d.soegninger.some((s) => s.status === "koe" || s.status === "koerer")) ur = setTimeout(opdater, 4000);
+  if (d.soegninger.some((s) => s.status === "koe" || s.status === "koerer")) ur = setTimeout(opdater, 20000);
 }
 const opdater = () => kald().then(vis).catch((e) => { if (kode) { $("fejl").textContent = e.message; ur = setTimeout(opdater, 15000); } });
 async function goer(f, knap) {
@@ -147,7 +147,7 @@ async function goer(f, knap) {
 }
 $("ud").onclick = logud;
 $("login").onsubmit = async (e) => {
-  e.preventDefault(); kode = $("kode").value; $("loginfejl").textContent = "";
+  e.preventDefault(); kode = $("kode").value.trim(); $("loginfejl").textContent = "";
   try { sidste = ""; const d = await kald(); gem("prisscanner.kode", kode); $("kode").value = ""; vis(d); } catch (x) { $("loginfejl").textContent = x.message; }
 };
 $("ny").onsubmit = (e) => {
