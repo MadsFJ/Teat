@@ -1,8 +1,12 @@
 // Små rettelser i sidens egen kode, så webshopvarer ikke vises som tilbudsavis med afstand.
 export const SIDEFIL = "page-0e57cb666cfbc8c9.js";
-export const VERSION = "web1";
+export const VERSION = "web2";
 const NOTE = "Priserne kommer fra butikkernes tilbudsaviser via eTilbudsavis. Varer uden for tilbud er ikke med.";
 const NY_NOTE = "Priserne kommer fra butikkernes tilbudsaviser via eTilbudsavis og fra udvalgte specialbutikkers webshops.";
+
+// Knap på forsiden. HTML og kode skal give præcis samme indhold.
+const KNAP_HTML = '<a class="btn btn-me" href="/soeg-nettet" style="display:flex;margin-bottom:16px">Søg på hele nettet</a>';
+const KNAP_KODE = '(0,n.jsx)("a",{className:"btn btn-me",href:"/soeg-nettet",style:{display:"flex",marginBottom:16},children:"Søg på hele nettet"},"net")';
 
 const RETTELSER = [
   ["radius_km:String(t>25?50:25)}", 'radius_km:String(t>25?50:25),web:"1"}'],
@@ -24,7 +28,7 @@ const RETTELSER = [
   ['"aria-label":"Find vej til ".concat(c,', '"aria-label":(l.web?"Gå til ":"Find vej til ").concat(c,'],
   ['href:s?"https://maps.apple.com/?daddr=".concat(i):o', 'href:l.web?a.source.url:s?"https://maps.apple.com/?daddr=".concat(i):o'],
   ['"Find vej"]', 'l.web?"Gå til webshop":"Find vej"]'],
-  [NOTE, NY_NOTE],
+  [`children:"${NOTE}"`, `children:[${KNAP_KODE},"${NY_NOTE}"]`],
 ];
 
 /** Returnerer den rettede kode, eller null hvis siden er ændret, så rettelserne ikke passer. */
@@ -37,4 +41,4 @@ export function retKode(kode) {
   return kode;
 }
 
-export const retSide = (html) => html.replaceAll(SIDEFIL, `${SIDEFIL}?v=${VERSION}`).replaceAll(NOTE, NY_NOTE);
+export const retSide = (html) => html.replaceAll(SIDEFIL, `${SIDEFIL}?v=${VERSION}`).replaceAll(NOTE, KNAP_HTML + NY_NOTE);

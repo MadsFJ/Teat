@@ -64,6 +64,7 @@ async function varesoegning(request, env, ctx, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/soeg-nettet" || /^\/api\/nettet(\/|$)/.test(url.pathname)) return env.SOEGNING.fetch(request);
     if (request.method !== "GET") return fetch(request);
 
     if (url.pathname === "/api/address") {

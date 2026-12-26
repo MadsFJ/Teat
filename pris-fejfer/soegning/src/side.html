@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Søg på hele nettet – Prisscanner</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--ground:#eff2f7;--surface:#fff;--sunk:#e3e8f0;--ink:#141a28;--muted:#546075;--line:#d5dce7;--me:#2743d2;--me-ink:#fff;--me-soft:#e2e7fd;--tag:#ffd91f;--tag-ink:#141a28;--ok:#17693f;--warn:#a33a0a}
+@media (prefers-color-scheme:dark){:root{--ground:#171d2d;--surface:#212940;--sunk:#2c3651;--ink:#f0f3fa;--muted:#aab5cb;--line:#38435f;--me:#9fb0ff;--me-ink:#141a28;--me-soft:#2d3963;--ok:#7fd6a6;--warn:#ffb08a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 1.0625rem/1.45 "Sofia Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;justify-content:space-between;align-items:center;max-width:680px;margin:auto}
+header a{color:inherit;font-weight:800;text-decoration:none;font-size:1.125rem;min-height:44px;display:flex;align-items:center}
+main{max-width:680px;margin:auto;padding:12px 16px calc(48px + env(safe-area-inset-bottom));display:grid;gap:24px}
+main>*{min-width:0}
+h1{font-size:clamp(2rem,8vw,3rem);line-height:1.02;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h2{font-size:1.1875rem;line-height:1.25;margin:0;overflow-wrap:anywhere}
+form{display:grid;gap:16px}
+label{font-weight:700;display:grid;gap:8px}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea,select{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--muted);background:var(--surface);font-weight:400;font-size:1.0625rem}
+textarea{resize:vertical;min-height:88px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.kryds{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:400}
+.kryds input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--me)}
+button,.gaa{cursor:pointer;border:0;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;background:var(--sunk);color:var(--ink)}
+.stor{min-height:52px;background:var(--me);color:var(--me-ink)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.hint{color:var(--muted);font-size:.9375rem;margin:0}
+.fejl{color:var(--warn);margin:0}
+#steder{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:12px;max-height:240px;overflow:auto}
+#steder:empty{display:none}
+#steder button{width:100%;background:none;border-radius:0;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;border-bottom:1px solid var(--line);font-weight:600;font-size:1rem}
+#steder small{color:var(--muted);font-weight:400}
+#liste{display:grid;gap:28px}
+.soegning{display:grid;gap:12px}
+.handlinger{display:flex;flex-wrap:wrap;gap:8px}
+.fund{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:16px;overflow:clip}
+.fund li+li{border-top:1px solid var(--line)}
+.fund a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px;color:inherit;text-decoration:none}
+.fund strong{line-height:1.25;overflow-wrap:anywhere}
+.fund .pris{background:var(--tag);color:var(--tag-ink);font-weight:800;font-size:1.25rem;line-height:1;padding:6px 8px;border-radius:4px;align-self:start;white-space:nowrap}
+.fund .ingen{color:var(--muted);font-size:.9375rem}
+.fund p{margin:0;grid-column:1/-1;font-size:.9375rem;color:var(--muted);overflow-wrap:anywhere}
+.ny{color:var(--ok);font-weight:700}
+.arbejder::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-2px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--me);animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.arbejder::before{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="/">Prisscanner</a><button id="ud" type="button" hidden>Log ud</button></header>
+<main>
+  <h1>Søg på hele nettet</h1>
+  <form id="login" hidden>
+    <label>Adgangskode<input id="kode" type="password" autocomplete="current-password" required></label>
+    <button class="stor">Fortsæt</button>
+    <p class="fejl" id="loginfejl" role="alert"></p>
+  </form>
+  <div id="app" hidden>
+    <form id="ny">
+      <label>Hvad leder du efter?<textarea id="tekst" maxlength="300" placeholder="Fx frisk foie gras under 400 kr." required></textarea></label>
+      <div class="to">
+        <label>Sted<input id="sted" type="text" autocomplete="off" placeholder="By eller postnummer" required></label>
+        <label>Afstand<select id="radius"><option value="5">5 km</option><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option><option value="0">Hele landet</option></select></label>
+      </div>
+      <ul id="steder" aria-label="Steder"></ul>
+      <label class="kryds"><input id="daglig" type="checkbox">Søg igen hver morgen, og vis nye fund</label>
+      <button class="stor" id="send">Søg</button>
+      <p class="fejl" id="fejl" role="alert"></p>
+      <p class="hint" id="brugt"></p>
+    </form>
+  </div>
+  <div id="liste" aria-live="polite"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const gem = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const hent = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+let kode = hent("prisscanner.kode") || "", ur;
+
+function el(navn, egenskaber, ...boern) {
+  const e = Object.assign(document.createElement(navn), egenskaber);
+  e.append(...boern.filter((b) => b != null && b !== ""));
+  return e;
+}
+async function kald(sti = "", metode = "GET", data) {
+  let r;
+  try {
+    r = await fetch("/api/nettet" + sti, { method: metode, headers: { "x-kode": encodeURIComponent(kode), ...(data && { "content-type": "application/json" }) }, body: data && JSON.stringify(data) });
+  } catch { throw Error("Vi kunne ikke få forbindelse. Prøv igen."); }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { logud(); throw Error(d.fejl); }
+  if (!r.ok) throw Error(d.fejl || "Noget gik galt. Prøv igen.");
+  return d;
+}
+function logud() {
+  kode = ""; gem("prisscanner.kode", null); clearTimeout(ur);
+  $("app").hidden = $("ud").hidden = true; $("login").hidden = false; $("liste").replaceChildren();
+}
+const kr = (n) => n.toLocaleString("da-DK", { maximumFractionDigits: 2 }) + " kr.";
+const tid = (t) => new Date(t).toLocaleString("da-DK", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+function visFund(f) {
+  const a = el("a", { href: f.url, target: "_blank", rel: "noopener noreferrer" },
+    el("strong", {}, f.titel),
+    f.pris_kr ? el("span", { className: "pris" }, kr(f.pris_kr)) : el("span", { className: "ingen" }, "Pris ikke oplyst"),
+    el("p", {}, f.ny ? el("span", { className: "ny" }, "Ny · ") : null, [f.butik, f.sted, f.pris_note].filter(Boolean).join(" · ")),
+    el("p", {}, f.hvorfor));
+  return el("li", {}, a);
+}
+function visSoegning(s) {
+  const igang = s.status === "koe" || s.status === "koerer";
+  const knap = (t, f, slukket) => { const b = el("button", { type: "button", disabled: !!slukket }, t); b.onclick = () => goer(f, b); return b; };
+  return el("section", { className: "soegning" },
+    el("h2", {}, s.tekst),
+    el("p", { className: "hint" }, [s.sted, s.radius ? `inden for ${s.radius} km` : "hele landet", s.daglig && "hver morgen", s.sidst && "søgt " + tid(s.sidst)].filter(Boolean).join(" · ")),
+    igang ? el("p", { className: "arbejder" }, s.status === "koe" ? "Venter på at begynde…" : "Leder på nettet. Det tager typisk et par minutter, og du må gerne lukke siden.") : null,
+    s.fejl ? el("p", { className: "fejl" }, s.fejl) : null,
+    s.opsummering ? el("p", { style: "margin:0" }, s.opsummering) : null,
+    s.fund?.length ? el("ul", { className: "fund" }, ...s.fund.map(visFund)) : null,
+    s.fund?.length ? el("p", { className: "hint" }, "Fundet af AI. Tjek pris og lager hos butikken, før du køber.") : null,
+    el("div", { className: "handlinger" },
+      knap("Søg igen", () => kald(`/${s.id}/koer`, "POST"), igang),
+      knap(s.daglig ? "Stop daglig søgning" : "Søg hver morgen", () => kald(`/${s.id}/daglig`, "POST")),
+      knap("Slet", () => confirm("Slet søgningen og dens fund?") ? kald(`/${s.id}`, "DELETE") : null, s.status === "koerer")));
+}
+let sidste = "";
+function vis(d) {
+  $("login").hidden = true; $("app").hidden = $("ud").hidden = false;
+  $("brugt").textContent = `${d.brugt} af ${d.max} søgninger brugt i dag.`;
+  const ny = JSON.stringify(d.soegninger);
+  if (ny !== sidste) { sidste = ny; $("liste").replaceChildren(...d.soegninger.map(visSoegning)); }
+  clearTimeout(ur);
+  if (d.soegninger.some((s) => s.status === "koe" || s.status === "koerer")) ur = setTimeout(opdater, 4000);
+}
+const opdater = () => kald().then(vis).catch((e) => { if (kode) { $("fejl").textContent = e.message; ur = setTimeout(opdater, 15000); } });
+async function goer(f, knap) {
+  if (knap) knap.disabled = true;
+  $("fejl").textContent = "";
+  try { const d = await f(); if (d) vis(d); } catch (e) { $("fejl").textContent = e.message; $("fejl").scrollIntoView({ block: "center" }); }
+  finally { if (knap) knap.disabled = false; }
+}
+$("ud").onclick = logud;
+$("login").onsubmit = async (e) => {
+  e.preventDefault(); kode = $("kode").value; $("loginfejl").textContent = "";
+  try { sidste = ""; const d = await kald(); gem("prisscanner.kode", kode); $("kode").value = ""; vis(d); } catch (x) { $("loginfejl").textContent = x.message; }
+};
+$("ny").onsubmit = (e) => {
+  e.preventDefault(); $("steder").replaceChildren();
+  goer(async () => {
+    const d = await kald("", "POST", { tekst: $("tekst").value, sted: $("sted").value, radius: +$("radius").value, daglig: $("daglig").checked });
+    $("tekst").value = ""; $("daglig").checked = false; return d;
+  }, $("send"));
+};
+let vent, nummer = 0;
+$("sted").oninput = () => {
+  clearTimeout(vent); const q = $("sted").value.trim(), n = ++nummer;
+  if (q.length < 3) return $("steder").replaceChildren();
+  vent = setTimeout(async () => {
+    try {
+      const d = await (await fetch("/api/address?q=" + encodeURIComponent(q))).json();
+      if (n !== nummer) return;
+      $("steder").replaceChildren(...(d.results || []).slice(0, 60).map((s) => {
+        const b = el("button", { type: "button" }, s.label, el("small", {}, s.detail || ""));
+        b.onclick = () => { nummer++; $("sted").value = /^\d{4}$/.test(s.detail) ? `${s.detail} ${s.label}` : s.label; $("steder").replaceChildren(); };
+        return el("li", {}, b);
+      }));
+    } catch {}
+  }, 250);
+};
+try { const p = JSON.parse(hent("prisscanner.place")); if (p?.label && !/kortet/.test(p.label)) $("sted").value = p.label; } catch {}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && kode) opdater(); });
+if (kode) opdater().then(() => { if ($("app").hidden && kode) $("login").hidden = false; }); else $("login").hidden = false;
+</script>
+</body>
+</html>

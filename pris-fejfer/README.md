@@ -13,6 +13,11 @@
   på ny, skal `SIDEFIL` og evt. rettelserne opdateres; indtil da vises siden
   uden specialbutikker, og resten virker stadig.
 - `src/postnumre.json`: 1154 postnumre med koordinater, fra sidens egen søgning.
+- `soegning/`: egen worker (`pris-soegning`) til "Søg på hele nettet". Claude søger
+  på nettet i baggrunden, søgningerne gemmes i en Durable Object, og daglige
+  søgninger kører tidligt om morgenen. Højst 20 om dagen (`MAX_PR_DAG`).
+  Kræver hemmelighederne `ANTHROPIC_API_KEY` og `ADGANGSKODE` i Cloudflare.
+  Udgiv: `cd soegning && npm install && npx wrangler@4 deploy` (før forsiden).
 
 Test: `node --test test/*.test.mjs`
 Udgiv: `npx wrangler@4 deploy -c wrangler.katalog.jsonc && npx wrangler@4 deploy`

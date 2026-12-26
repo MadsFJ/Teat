@@ -1,0 +1,12 @@
+{
+  "name": "pris-soegning",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "durable_objects": { "bindings": [{ "name": "SOEGNINGER", "class_name": "Soegninger" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Soegninger"] }]
+  // Hemmeligheder sættes i Cloudflare: ANTHROPIC_API_KEY og ADGANGSKODE
+}
