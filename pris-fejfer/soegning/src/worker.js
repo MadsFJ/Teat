@@ -27,7 +27,7 @@ export function rensFund(liste) {
     if (!/^https?:$/.test(url.protocol) || !kort(f.titel, 1)) return [];
     const pris = Number(f.pris_kr);
     return [{ titel: kort(f.titel, 160), butik: kort(f.butik, 100), sted: kort(f.sted, 140), pris_kr: f.pris_kr != null && pris > 0 && Number.isFinite(pris) ? pris : null,
-      pris_note: kort(f.pris_note, 100), url: url.href, hvorfor: kort(f.hvorfor, 240) }];
+      pris_note: kort(f.pris_note, 220), url: url.href, hvorfor: kort(f.hvorfor, 240) }];
   }).slice(0, MAX_FUND);
 }
 
