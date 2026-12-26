@@ -3,5 +3,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-10-01",
   "workers_dev": false,
-  "routes": [{ "pattern": "pris.fejfer.net/api/address*", "zone_name": "fejfer.net" }]
+  "observability": { "enabled": true },
+  "services": [{ "binding": "KATALOG", "service": "pris-specialbutikker" }],
+  "routes": [{ "pattern": "pris.fejfer.net/*", "zone_name": "fejfer.net" }]
 }
