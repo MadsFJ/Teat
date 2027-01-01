@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corners Sportsbar</title>
+<meta name="claude:search" content="Hjemmeside for Corners Sportsbar i Vejen: dart, pool, billard, sport på storskærm, drinks, adresse og åbningstider. Forsiden er et poolbord set fra oven, hvor man kan skyde til kuglerne. Blåt klæde, mørkt træ og gule detaljer. Bar website, landing page.">
+<meta name="description" content="Corners Sportsbar i Vejen. Dart, pool, billard og sport på storskærm på hjørnet af Søndergade og Jyllandsgade.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<style>
+:root{--cloth:#0b5f80;--deep:#07425b;--wood:#2c100d;--wood2:#4b1d15;--y:#ffc933;--red:#cf2f2b;--w:#fff6e6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;color-scheme:dark;background:var(--wood);color:var(--w);font:17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.name{font-stretch:125%;font-weight:850;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.2vw,64px)}
+h2{font-size:clamp(32px,4.2vw,52px)}
+h3{font-size:clamp(24px,2.4vw,30px)}
+p{margin:0;max-width:56ch}
+a{color:inherit;text-underline-offset:4px}
+svg{display:block;width:100%;height:auto}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.in{max-width:1240px;margin:auto}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px)}
+.stackv{display:grid;gap:20px;align-content:center;justify-items:start}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:25px;font-weight:750;text-decoration:none;background:var(--y);color:var(--wood)}
+.btn:hover{background:#ffdc78}
+.btn.alt{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+
+header{position:sticky;top:0;z-index:9;background:linear-gradient(#5a2419,#3b150f);box-shadow:0 3px 12px #0007;padding:0 max(5vw,16px)}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.name{font-size:20px;text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:4px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-weight:600}
+nav a:hover{color:var(--y)}
+
+#bord{position:relative;height:min(780px,calc(100svh - 64px));min-height:600px;overflow:hidden;background:var(--cloth)}
+#bord canvas{position:absolute;inset:0;width:100%;height:100%}
+#tekst{position:absolute;left:max(5vw + 28px,calc(50vw - 592px));top:50%;transform:translateY(-52%);width:min(46%,580px);pointer-events:none}
+#tekst a{pointer-events:auto}
+#tekst p{font-size:19px}
+#hvid{position:absolute;width:76px;height:76px;margin:-38px;border:0;border-radius:50%;background:none;cursor:grab;touch-action:none;z-index:2}
+#hvid:active{cursor:grabbing}
+#hint{z-index:3;padding:6px 14px;border-radius:18px;background:#07425be6;position:absolute;right:max(5vw,110px);bottom:14px;font-size:15px;font-weight:600;pointer-events:none}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,88px);align-items:center}
+#dart{overflow:hidden}
+#dart .pic{margin-left:-22%}
+details{width:100%;border-top:2px solid #fff3}
+details:last-of-type{border-bottom:2px solid #fff3}
+summary{min-height:52px;padding:12px 0;cursor:pointer;font-weight:700}
+summary:hover{color:var(--y)}
+details p{padding-bottom:18px}
+#borde{background:var(--deep)}
+#borde .in{display:grid;gap:clamp(32px,4vw,56px)}
+#borde .two{align-items:start}
+#borde article{display:grid;gap:16px}
+#borde svg{border-radius:10px}
+#sport{background:var(--y);color:var(--wood);padding-bottom:0}
+#sport .two{grid-template-columns:4fr 6fr;align-items:end}
+#sport .stackv{padding-bottom:clamp(40px,7vw,96px)}
+#sport :focus-visible{outline-color:var(--wood)}
+#baren .in{display:grid;gap:40px}
+#baren .two{align-items:end}
+#find{background:var(--cloth);padding-bottom:0}
+#find .two{align-items:end}
+#find .stackv{padding-bottom:clamp(48px,7vw,96px)}
+address{font-style:normal;font-size:clamp(22px,2.4vw,28px);font-weight:750;line-height:1.3}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 24px}
+dd{margin:0}
+footer{padding:28px max(5vw,16px);background:#1d0908;font-size:15px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+
+@media(max-width:760px){
+ nav a{padding:0 9px;font-size:15px}
+ nav .x{display:none}
+ .name{font-size:16px}
+ .name span{display:none}
+ #bord{height:calc(100svh - 64px);min-height:640px;max-height:760px}
+ #tekst{left:40px;right:40px;width:auto;top:44px;transform:none;gap:14px}
+ #tekst p{font-size:17px}
+ #hint{left:50%;right:auto;bottom:44px;transform:translateX(-50%);white-space:nowrap}
+ .two,#sport .two{grid-template-columns:minmax(0,1fr)}
+ #sport .stackv,#find .stackv{padding-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <a class="name" href="#top">Corners<span> Sportsbar</span></a>
+ <nav aria-label="Menu"><a href="#dart">Dart</a><a href="#borde">Pool<span class="x">&nbsp;og billard</span></a><a href="#sport">Sport</a><a class="x" href="#baren">Baren</a><a href="#find">Find os</a></nav>
+</div></header>
+
+<main id="top">
+<section id="bord" aria-label="Velkommen">
+ <canvas id="c" aria-hidden="true"></canvas>
+ <div id="tekst" class="stackv">
+  <h1>Vi ses på hjørnet</h1>
+  <p>Corners er sportsbaren i Vejen by. Spil dart, pool og billard, og se kampen på storskærm.</p>
+  <div class="row"><a class="btn" href="#find">Find os</a><a class="btn alt" href="#dart">Se spillene</a></div>
+ </div>
+ <button id="hvid" aria-label="Skyd til den hvide kugle"></button>
+ <div id="hint" role="status">Træk den hvide kugle tilbage, og slip</div>
+</section>
+
+<section id="dart" class="band"><div class="in two">
+ <div class="pic"><svg id="skive" viewBox="-260 -260 520 520" role="img" aria-label="Dartskive med tre pile i"></svg></div>
+ <div class="stackv">
+  <h2>Tag tre pile og stil dig til linjen</h2>
+  <p>Dart er for dem, der træner hver uge, og for dem, der rammer væggen. Tag en makker med, og spil om næste omgang.</p>
+  <details open><summary>Sådan spiller I 501</summary><p>Alle starter på 501 og kaster tre pile pr. tur. Træk jeres point fra. Den, der først rammer præcis nul, vinder, og den sidste pil skal sidde i en dobbelt.</p></details>
+  <details><summary>Hvad giver flest point?</summary><p>Den smalle inderste ring er tripel, den yderste er dobbelt. Tripel 20 giver 60 point, mere end midten, som giver 50. Tre tripel 20 giver 180, det højeste man kan få i én tur.</p></details>
+ </div>
+</div></section>
+
+<section id="borde" class="band"><div class="in">
+ <h2>To borde, to slags spil</h2>
+ <div class="two">
+  <article>
+   <svg id="pool" viewBox="0 0 560 340" role="img" aria-label="Poolkugler stillet op i trekant"></svg>
+   <h3>Pool</h3>
+   <p>Seks huller og femten kugler. I 8-ball tager den ene de hele, den anden de halve, og den sorte skal i til sidst.</p>
+  </article>
+  <article>
+   <svg id="bill" viewBox="0 0 560 340" role="img" aria-label="Tre billardkugler og en kø"></svg>
+   <h3>Billard</h3>
+   <p>Det rolige spil, hvor vinkler og stødets kraft afgør det. Godt at lære og svært at blive færdig med.</p>
+  </article>
+ </div>
+</div></section>
+
+<section id="sport" class="band"><div class="in two">
+ <div class="stackv">
+  <h2>Kampen er bedre med andre</h2>
+  <p>Vi viser sport på storskærm med Viaplay, TV3 Sport og TV 2 Sport. Er der en bestemt kamp, du vil se, så spørg os på forhånd.</p>
+ </div>
+ <svg viewBox="0 0 720 520" role="img" aria-label="Storskærm med fodboldkamp og publikum foran">
+  <defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#0b6f93"/><stop offset="1" stop-color="#3fa9bd"/></linearGradient><clipPath id="tv"><rect x="62" y="42" width="596" height="336"/></clipPath></defs>
+  <rect x="48" y="28" width="624" height="364" rx="10" fill="#1d0908"/>
+  <g clip-path="url(#tv)"><rect x="62" y="42" width="596" height="336" fill="url(#g1)"/>
+   <path d="M62 150Q360 110 658 150V210H62z" fill="#07425b"/><g id="fans"></g>
+   <path d="M62 205H658V378H62z" fill="#2f8a4b"/><path d="M62 245H658V290H62zM62 335H658V378H62z" fill="#297d43"/>
+   <g fill="none" stroke="#fff" stroke-width="4"><path d="M62 222H658M250 222L196 378M524 222L578 378M196 318H578"/><path d="M322 222V120H452V222" stroke-width="7"/></g>
+   <path d="M326 122H448V220H326z" fill="none"/><path d="M342 122V220M360 122V220M378 122V220M396 122V220M414 122V220M432 122V220M326 142H448M326 162H448M326 182H448M326 202H448" stroke="#fff9" stroke-width="1.5"/>
+   <path d="M396 180q10-14 24-22l14-22 8 5-12 24-20 20-4 22-10-2z" fill="#ffc933"/><circle cx="414" cy="150" r="9" fill="#e9b48c"/>
+   <ellipse cx="252" cy="352" rx="40" ry="6" fill="#0004"/>
+   <path d="M232 262l30-4 12 40 26 22-7 9-34-22-10 20 4 24h-12l-8-28 8-26z" fill="#cf2f2b"/><path d="M234 264l-26 26 6 7 30-20M262 262l26 14 4-8-28-16" fill="#cf2f2b"/><circle cx="246" cy="245" r="14" fill="#c98d63"/>
+   <circle cx="330" cy="270" r="13" fill="#fff"/><path d="M324 266l6-5 7 5-3 8h-8z" fill="#1d0908"/>
+  </g>
+  <path d="M62 42H300L170 378H62z" fill="#fff" opacity=".07"/>
+  <g fill="#2c100d"><circle cx="120" cy="420" r="38"/><path d="M40 520q0-66 80-66t80 66z"/><circle cx="292" cy="436" r="36"/><path d="M214 520q0-54 78-54t78 54z"/><circle cx="592" cy="416" r="40"/><path d="M508 520q0-70 84-70t84 70z"/><path d="M420 520q0-60 30-66l-26-84 18-7 32 80q40 8 40 77z"/><circle cx="462" cy="430" r="36"/><path d="M520 470l-12-92 18-4 30 92z"/></g>
+ </svg>
+</div></section>
+
+<section id="baren" class="band"><div class="in">
+ <div class="two"><h2>Farverige drinks og plads til beerpong</h2><p>Bestil i baren, og tag glasset med over til bordet. Er I en flok, så stil kopperne op til en omgang beerpong.</p></div>
+ <svg id="glas" viewBox="0 0 1200 330" role="img" aria-label="En række farverige drinks på en bardisk"></svg>
+</div></section>
+
+<section id="find" class="band"><div class="in two">
+ <div class="stackv">
+  <h2>Hjørnet af Søndergade og Jyllandsgade</h2>
+  <address>Corners Sportsbar<br>Jyllandsgade 1<br>6600 Vejen</address>
+  <div id="tider"></div>
+  <div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Corners+Sportsbar+Jyllandsgade+1+6600+Vejen">Vis vej</a><a class="btn alt" id="fb">Facebook</a></div>
+ </div>
+ <svg viewBox="0 0 620 560" role="img" aria-label="Tegning af et hjørne med vejskiltene Søndergade og Jyllandsgade">
+  <path d="M0 520H620V560H0z" fill="#07425b"/>
+  <path d="M60 190L310 150V520H60z" fill="#8d3526"/><path d="M310 150L600 205V520H310z" fill="#6b2419"/>
+  <path d="M40 194L310 60 310 152z" fill="#3b150f"/><path d="M310 60L620 210 310 152z" fill="#2c100d"/>
+  <g fill="#ffdf86"><path d="M96 232l56-9v76l-56 7zM200 215l62-10v80l-62 7z"/><path d="M360 207l58 11v78l-58-8zM480 230l62 12v72l-62-8z"/></g>
+  <g stroke="#3b150f" stroke-width="5"><path d="M124 227v76M96 268l56-8M231 210v78M200 252l62-9M389 212v80M360 248l58 9M511 236v74M480 270l62 9"/></g>
+  <path d="M84 372l178-18v166H84z" fill="#ffc933"/><path d="M360 356l190 20v144H360z" fill="#f0b21c"/>
+  <g stroke="#3b150f" stroke-width="7"><path d="M84 372l178-18v166H84zM172 363v157M360 356l190 20v144H360zM452 366v154" fill="none"/></g>
+  <path d="M110 520v-62h40v62M478 520v-70h46v70" fill="#3b150f"/><circle cx="130" cy="436" r="16" fill="#3b150f"/><circle cx="501" cy="428" r="17" fill="#3b150f"/>
+  <circle cx="406" cy="428" r="30" fill="#2c100d"/><circle cx="406" cy="428" r="22" fill="#fff6e6"/><circle cx="406" cy="428" r="14" fill="#cf2f2b"/><circle cx="406" cy="428" r="5" fill="#fff6e6"/>
+  <path d="M302 300h16v220h-16z" fill="#1d0908"/>
+  <g font-family="Archivo,Arial,sans-serif" font-weight="700" font-size="21" text-anchor="middle" fill="#07425b"><path d="M118 300L306 288V328L118 340z" fill="#fff6e6"/><text transform="translate(212 321) rotate(-3.6)">Søndergade</text><path d="M314 288L512 302V342L314 328z" fill="#fff6e6"/><text transform="translate(413 322) rotate(4)">Jyllandsgade</text></g>
+ </svg>
+</div></section>
+</main>
+<footer><div class="in"><span>Corners Sportsbar, Jyllandsgade 1, 6600 Vejen</span><a href="#top">Til toppen</a></div></footer>
+
+<script>
+{
+/* ===== RET HER: barens oplysninger ===== */
+const INFO={
+  tider:[],            // fx [['Torsdag','18-24'],['Fredag','16-02'],['Lørdag','14-02']]
+  telefon:'',          // fx '12 34 56 78'
+  facebook:'https://www.facebook.com/search/top?q=Corners%20Sportsbar%20Vejen'
+};
+const $=i=>document.getElementById(i),el=(t,x)=>Object.assign(document.createElement(t),{textContent:x||''});
+$('fb').href=INFO.facebook;
+if(INFO.tider.length){const d=el('dl');INFO.tider.forEach(([a,b])=>d.append(el('dt',a),el('dd',b)));$('tider').append(d)}
+else $('tider').append(el('p','Vi holder åbent sidst på ugen. Se de aktuelle åbningstider på Facebook.'));
+if(INFO.telefon){const a=el('a',INFO.telefon);a.href='tel:+45'+INFO.telefon.replace(/\s/g,'');$('tider').append(a)}
+
+/* dartskive */
+const pt=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].map(n=>n.toFixed(1)).join(' ');
+const seg=(r1,r2,i,f)=>{const a=(i-.5)*Math.PI/10,b=(i+.5)*Math.PI/10;return`<path d="M${pt(r1,a)}L${pt(r2,a)}A${r2} ${r2} 0 0 1 ${pt(r2,b)}L${pt(r1,b)}A${r1} ${r1} 0 0 0 ${pt(r1,a)}" fill="${f}"/>`};
+const tal=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const pil=(x,y,c)=>`<path d="M${x} ${y}l34 46" stroke="#0006" stroke-width="9" transform="translate(12 10)"/><path d="M${x} ${y}l14 19" stroke="#dcdcdc" stroke-width="3"/><path d="M${x+12} ${y+16}l20 27" stroke="#b9bec4" stroke-width="9" stroke-linecap="round"/><path d="M${x+32} ${y+43}l17 23" stroke="${c}" stroke-width="5"/><path d="M${x+44} ${y+58}l26 8 6 30-28-10z" fill="${c}"/><path d="M${x+46} ${y+60}l30 36" stroke="#0005" stroke-width="2"/>`;
+$('skive').innerHTML=`<circle r="256" cx="6" cy="8" fill="#0005"/><circle r="250" fill="#120504"/>`+tal.map((n,i)=>{const d=i%2,a=d?'#f3e3c3':'#1f1513',b=d?'#1c7a4a':'#cf2f2b';return seg(20,118,i,a)+seg(118,130,i,b)+seg(130,190,i,a)+seg(190,203,i,b)+`<text x="${226*Math.sin(i*Math.PI/10)}" y="${-226*Math.cos(i*Math.PI/10)+10}" fill="#fff6e6" font-size="28" font-weight="700" text-anchor="middle">${n}</text>`}).join('')+`<g fill="none" stroke="#b9bec4" stroke-width="1.5"><circle r="118"/><circle r="130"/><circle r="190"/><circle r="203"/></g><circle r="20" fill="#1c7a4a" stroke="#b9bec4"/><circle r="9" fill="#cf2f2b"/>`+pil(-8,-126,'#ffc933')+pil(14,-122,'#ffc933')+pil(4,2,'#3fa9bd');
+
+/* kugler som svg */
+const F={1:'#ffc933',2:'#1f4fa8',3:'#cf2f2b',4:'#5b2f86',5:'#ee7624',6:'#1c7a4a',7:'#7d1d1d',8:'#15100f'};
+let k=0;const kugle=(x,y,r,n,f)=>{const c=f||F[n>8?n-8:n],id='k'+k++;return`<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><ellipse cx="${x+r*.35}" cy="${y+r*.4}" rx="${r}" ry="${r}" fill="#0005"/><g clip-path="url(#${id})"><circle cx="${x}" cy="${y}" r="${r}" fill="${n>8?'#fff6e6':c}"/>${n>8?`<rect x="${x-r}" y="${y-r*.55}" width="${2*r}" height="${r*1.1}" fill="${c}"/>`:''}${n?`<circle cx="${x}" cy="${y}" r="${r*.42}" fill="#fff6e6"/><text x="${x}" y="${y+r*.18}" font-size="${r*.52}" font-weight="800" text-anchor="middle" fill="#15100f">${n}</text>`:''}<path d="M${x+r} ${y-r}V${y+r}H${x-r}A${r*1.25} ${r*1.25} 0 0 0 ${x+r} ${y-r}" fill="#0003"/><ellipse cx="${x-r*.42}" cy="${y-r*.48}" rx="${r*.24}" ry="${r*.15}" transform="rotate(-40 ${x-r*.42} ${y-r*.48})" fill="#fffc"/></g>`};
+const klæde=(i,a,b)=>`<defs><radialGradient id="${i}" cx=".35" cy=".3" r=".9"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="560" height="340" fill="url(#${i})"/>`;
+const ræk=[1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];let j=0,s='';
+for(let r=0;r<5;r++)for(let q=0;q<=r;q++)s+=kugle(180+r*50,170+(q-r/2)*58,28.5,ræk[j++]);
+$('pool').innerHTML=klæde('kl1','#1487ad','#0a5674')+`<path d="M108 170L424 -4V344z" transform="translate(8 10)" fill="none" stroke="#0004" stroke-width="16" stroke-linejoin="round"/><path d="M108 170L424 -4V344z" fill="none" stroke="#6b2a1c" stroke-width="16" stroke-linejoin="round"/>`+s;
+$('bill').innerHTML=klæde('kl2','#2a8f5b','#14583a')+`<path d="M-20 334L246 190" stroke="#0004" stroke-width="15" transform="translate(12 14)"/><path d="M-20 334L246 190" stroke="#d9a566" stroke-width="13"/><path d="M-20 334L70 285" stroke="#3b150f" stroke-width="17"/><path d="M234 196.500L246 190" stroke="#fff6e6" stroke-width="13"/>`+kugle(292,166,38,0,'#fff6e6')+kugle(446,84,38,0,'#cf2f2b')+kugle(470,250,38,0,'#ffc933');
+
+/* publikum og drinks */
+$('fans').innerHTML=Array.from({length:84},(_,i)=>`<circle cx="${70+i%28*21.5+(i/28|0)%2*10}" cy="${152+(i/28|0)*18}" r="7" fill="${['#ffc933','#cf2f2b','#fff6e6','#3fa9bd'][(i*7+(i/5|0))%4]}"/>`).join('');
+const dr=[['#ff5a4e','#ffb13d',0],['#2aa7d8','#9be3f0',1],['#ffc933','#ff7a3d',2],['#e8408a','#ffb3cf',0],['#35b56a','#d8f07a',1],['#7a4fd0','#ff7fb0',2],['#ff7a3d','#ffe07a',0],['#12b5b0','#f4f0a0',1]];
+$('glas').innerHTML='<defs>'+dr.map((d,i)=>`<linearGradient id="d${i}" x2="0" y2="1"><stop stop-color="${d[1]}"/><stop offset="1" stop-color="${d[0]}"/></linearGradient>`).join('')+'</defs><rect y="290" width="1200" height="40" fill="#6b2a1c"/><rect y="290" width="1200" height="7" fill="#a04a30"/>'+dr.map((d,i)=>{const x=75+i*150,f=`url(#d${i})`;return`<g transform="translate(${x} 0)"><ellipse cx="18" cy="298" rx="50" ry="6" fill="#0005"/>`+[
+`<path d="M8 110L34 10" stroke="#ffc933" stroke-width="7"/><path d="M-42 90H42L34 290H-34z" fill="#fff3"/><path d="M-39 118H39L32 282H-32z" fill="${f}"/><path d="M-28 140l22-8 8 22-22 8zM6 172l22 4-4 22-22-4z" fill="#fff5"/><circle cx="-40" cy="88" r="21" fill="#ffc933"/><circle cx="-40" cy="88" r="15" fill="#fff0b8"/>`,
+`<path d="M-58 118H58Q54 196 5 204V280H38V290H-38V280H-5V204Q-54 196-58 118z" fill="#fff4"/><path d="M-54 134H54Q46 190 0 194Q-46 190-54 134z" fill="${f}"/><path d="M-14 150L26 60" stroke="#fff6e6" stroke-width="5"/><circle cx="14" cy="88" r="13" fill="#cf2f2b"/>`,
+`<path d="M-44 100Q-58 176-16 214 -30 240-28 290H28Q30 240 16 214 58 176 44 100z" fill="#fff3"/><path d="M-45 126Q-50 172-14 206H14Q50 172 45 126z" fill="${f}"/><path d="M-13 218Q-24 244-22 284H22Q24 244 13 218z" fill="${f}"/><path d="M0 130L-22 30" stroke="#cf2f2b" stroke-width="7"/><path d="M12 100q34-46 52-18-16 30-52 18z" fill="#35b56a"/>`][d[2]]+`<path d="M-30 130L-25 180" stroke="#fff9" stroke-width="5" stroke-linecap="round"/></g>`}).join('');
+
+/* poolbordet på forsiden */
+const B=$('bord'),cv=$('c'),x=cv.getContext('2d'),H=$('hvid'),hint=$('hint');
+let W,Hh,R,K,bg,balls=[],drag=null,run=0,still=0,hul=0;
+const nums=[1,2,3,8,13,10];
+const holes=()=>[[K,K],[W-K,K],[K,Hh-K],[W-K,Hh-K],[W/2,K-5],[W/2,Hh-K+5]];
+function home(){const m=W<=760,ax=m?W*.5:W*.77,ay=m?Hh*.60:Hh*.36,g=R*2.06,p=[];
+ for(let r=0;r<3;r++)for(let q=0;q<=r;q++)p.push([ax+(q-r/2)*g,ay-(r-1)*g*.87]);
+ return[[m?W*.5:W*.70,m?Hh*.60+R*6:Hh*.74],...p]}
+function size(){const q=Math.min(devicePixelRatio||1,2);W=B.clientWidth;Hh=B.clientHeight;cv.width=W*q;cv.height=Hh*q;x.setTransform(q,0,0,q,0,0);
+ const m=W<=760;R=m?19:Math.min(32,W*.025);K=m?22:34;
+ balls=home().map(([a,b],i)=>({x:a,y:b,hx:a,hy:b,vx:0,vy:0,n:i?nums[i-1]:0,a:i?(i*1.7%1-.5):0,on:1}));
+ bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const c=bg.getContext('2d');c.scale(q,q);
+ let g=c.createRadialGradient(W*.68,Hh*.35,20,W*.68,Hh*.35,Math.max(W,Hh)*.8);g.addColorStop(0,'#1480a5');g.addColorStop(.55,'#0b5f80');g.addColorStop(1,'#07425b');c.fillStyle=g;c.fillRect(0,0,W,Hh);
+ c.fillStyle='#4b1d15';c.fillRect(0,0,W,K*.62);c.fillRect(0,Hh-K*.62,W,K);c.fillRect(0,0,K*.62,Hh);c.fillRect(W-K*.62,0,K,Hh);
+ c.strokeStyle='#07506d';c.lineWidth=K*.38;c.strokeRect(K*.81,K*.81,W-K*1.62,Hh-K*1.62);
+ c.strokeStyle='#2d9bbd';c.lineWidth=1.5;c.strokeRect(K,K,W-2*K,Hh-2*K);
+ c.fillStyle='#fff6e6';for(let i=1;i<8;i++)if(i!==4)for(const y of[K*.3,Hh-K*.3]){c.beginPath();c.arc(W*i/8,y,2.6,0,7);c.fill()}
+ for(const[a,b]of holes()){c.fillStyle='#1d0908';c.beginPath();c.arc(a,b,R*1.42,0,7);c.fill();c.fillStyle='#050202';c.beginPath();c.arc(a+2,b+3,R*1.22,0,7);c.fill()}
+ draw()}
+function ball(b){const r=R;x.save();x.translate(b.x,b.y);x.fillStyle='#00182466';x.beginPath();x.arc(r*.32,r*.4,r,0,7);x.fill();
+ x.beginPath();x.arc(0,0,r,0,7);x.clip();x.save();x.rotate(b.a);
+ const c=b.n?F[b.n>8?b.n-8:b.n]:'#fff6e6';x.fillStyle=b.n>8?'#fff6e6':c;x.fillRect(-r,-r,2*r,2*r);
+ if(b.n>8){x.fillStyle=c;x.fillRect(-r,-r*.55,2*r,r*1.1)}
+ if(b.n){x.fillStyle='#fff6e6';x.beginPath();x.arc(0,0,r*.45,0,7);x.fill();x.fillStyle='#15100f';x.font=`800 ${r*.56}px Archivo,Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText(b.n,0,1)}
+ x.restore();let g=x.createRadialGradient(-r*.4,-r*.45,r*.1,-r*.2,-r*.2,r*1.35);g.addColorStop(0,'#ffffffb0');g.addColorStop(.3,'#ffffff00');g.addColorStop(.65,'#00000000');g.addColorStop(1,'#00000080');x.fillStyle=g;x.fillRect(-r,-r,2*r,2*r);x.restore()}
+function kø(){const b=balls[0];if(!b.on||run&&!drag)return;let dx=balls[1].x-b.x,dy=balls[1].y-b.y,l=0;
+ if(drag){dx=-drag.x;dy=-drag.y;l=Math.hypot(dx,dy)}const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const s=R*1.5+Math.min(l,150)*.6,L=W<=760?170:420;
+ if(l>8){x.strokeStyle='#fff9';x.lineWidth=2;x.setLineDash([3,9]);x.beginPath();x.moveTo(b.x+dx*R*1.4,b.y+dy*R*1.4);x.lineTo(b.x+dx*(R+l*1.6),b.y+dy*(R+l*1.6));x.stroke();x.setLineDash([])}
+ const ln=(a,e,w,c,o=0)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(b.x-dx*a+o,b.y-dy*a+o);x.lineTo(b.x-dx*e+o,b.y-dy*e+o);x.stroke()};
+ ln(s,s+L,8,'#00182455',10);ln(s,s+L,8,'#d9a566');ln(s+L*.6,s+L,11,'#3b150f');ln(s,s+8,8,'#fff6e6')}
+function draw(){x.drawImage(bg,0,0,W,Hh);kø();balls.forEach(b=>b.on&&ball(b));H.style.left=balls[0].x+'px';H.style.top=balls[0].y+'px';H.style.visibility=run?'hidden':''}
+function step(){const hs=holes();for(let t=0;t<4;t++){for(const b of balls){if(!b.on)continue;b.x+=b.vx/4;b.y+=b.vy/4;
+  for(const[a,c]of hs)if(Math.hypot(b.x-a,b.y-c)<R*1.95){b.on=0;b.vx=b.vy=0;if(b.n)hul++;break}
+  if(!b.on)continue;const lo=K+R;
+  if(b.x<lo){b.x=lo;b.vx=Math.abs(b.vx)*.8}if(b.x>W-lo){b.x=W-lo;b.vx=-Math.abs(b.vx)*.8}
+  if(b.y<lo){b.y=lo;b.vy=Math.abs(b.vy)*.8}if(b.y>Hh-lo){b.y=Hh-lo;b.vy=-Math.abs(b.vy)*.8}}
+  for(let i=0;i<balls.length;i++)for(let m=i+1;m<balls.length;m++){const a=balls[i],b=balls[m];if(!a.on||!b.on)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*R||!d)continue;dx/=d;dy/=d;const o=(2*R-d)/2;a.x-=dx*o;a.y-=dy*o;b.x+=dx*o;b.y+=dy*o;const v=((a.vx-b.vx)*dx+(a.vy-b.vy)*dy)*.97;if(v>0){a.vx-=v*dx;a.vy-=v*dy;b.vx+=v*dx;b.vy+=v*dy}}}
+ let mv=0;for(const b of balls){b.vx*=.984;b.vy*=.984;const v=Math.hypot(b.vx,b.vy);b.a+=b.vx*.012;if(v<.09)b.vx=b.vy=0;else mv=1}return mv}
+/* kugler, der stopper under teksten, og den hvide efter et hul, triller hjem */
+function ryd(){const o=B.getBoundingClientRect(),t=$('tekst').getBoundingClientRect(),q=R+6,alle=balls.slice(1).every(b=>!b.on);let go=0;
+ balls.forEach((b,i)=>{const under=b.x>t.left-o.left-q&&b.x<t.right-o.left+q&&b.y>t.top-o.top-q&&b.y<t.bottom-o.top+q;if(alle||b.on&&under||!i&&!b.on){b.on=1;b.hjem=1;go=1}});if(alle)hul=0;return go}
+function glid(){let m=0;for(const b of balls)if(b.hjem){b.x+=(b.hx-b.x)*.14;b.y+=(b.hy-b.y)*.14;if(Math.hypot(b.hx-b.x,b.hy-b.y)<1){b.x=b.hx;b.y=b.hy;b.hjem=0}else m=1}return m}
+let last=0;function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<15)return;last=t;
+ if(run===1){if(!step()){const n=hul;hint.textContent=n===6?'Alle i hul. Godt spillet!':n?n+(n===1?' kugle':' kugler')+' i hul. Skyd igen':'Ingen i hul. Skyd igen';run=ryd()?2:0}}
+ else if(!glid()){run=1;for(const b of balls){b.vx=b.vy=0}step();run=ryd2()}
+ draw()}
+function ryd2(){return balls.some(b=>b.vx||b.vy)?1:0}
+function skyd(dx,dy){const l=Math.hypot(dx,dy),p=Math.min(l,150)/150*30;if(l<8||run)return;balls[0].vx=dx/l*p;balls[0].vy=dy/l*p;run=1;hint.textContent='';requestAnimationFrame(loop)}
+H.onpointerdown=e=>{if(run)return;H.setPointerCapture(e.pointerId);drag={x:0,y:0,sx:e.clientX,sy:e.clientY}};
+H.onpointermove=e=>{if(drag){drag.x=e.clientX-drag.sx;drag.y=e.clientY-drag.sy;draw()}};
+H.onpointerup=()=>{const d=drag;drag=null;if(d)Math.hypot(d.x,d.y)<8?auto():skyd(-d.x,-d.y);draw()};
+H.onpointercancel=()=>{drag=null;draw()};
+H.onclick=e=>{if(!e.detail)auto()};
+function auto(){const b=balls[0],m=balls.slice(1).find(q=>q.on);if(m){const a=Math.atan2(m.y-b.y,m.x-b.x)+.03;skyd(Math.cos(a)*140,Math.sin(a)*140)}}
+let lw=0,lh=0;const ro=new ResizeObserver(()=>{if(B.clientWidth!==lw||Math.abs(B.clientHeight-lh)>90){lw=B.clientWidth;lh=B.clientHeight;run=0;size()}});ro.observe(B);
+document.fonts?.ready.then(()=>W&&!run&&draw());
+}
+</script>
+</body>
+</html>
